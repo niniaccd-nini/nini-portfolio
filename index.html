@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fb8669" />
+    <title>NINI's Portfolio</title>
+    <link rel="icon" href="assets/nini-icon.png" type="image/png" />
+    <link rel="stylesheet" href="styles.css?v=20261201-3" />
+  </head>
+  <body data-page="home">
+    <main class="experience" id="experience">
+      <div class="stage" id="stage" aria-hidden="true"></div>
+      <nav class="stage-nav" id="stageNav" aria-label="作品集导航" inert></nav>
+      <h1 class="wordmark" id="wordmark" lang="en"><span>NINI's</span> <span>Portfolio</span></h1>
+
+      <div class="panel-window">
+        <section class="panel" id="panel" aria-live="polite" inert></section>
+      </div>
+      <nav class="mobile-menu" id="mobileMenu" aria-labelledby="mobileMenuTitle" inert>
+        <header class="mobile-menu__header">
+          <h2 id="mobileMenuTitle">项目目录</h2>
+          <button class="case-control mobile-menu__close" id="closeMobileMenu" type="button" aria-label="关闭目录">
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="mobile-menu__links" id="mobileMenuLinks"></div>
+        <button class="case-control mobile-menu__home" id="mobileMenuHome" type="button" hidden>回首页</button>
+      </nav>
+    </main>
+
+    <dialog class="image-viewer" id="imageViewer" aria-labelledby="imageViewerTitle">
+      <header class="image-viewer__bar">
+        <h2 id="imageViewerTitle">作品大图</h2>
+        <div class="image-viewer__tools" role="group" aria-label="图片缩放">
+          <button class="case-control image-viewer__step" id="zoomOutImage" type="button" aria-label="缩小">−</button>
+          <output id="imageZoomLevel" aria-label="缩放比例">—</output>
+          <button class="case-control image-viewer__step" id="zoomImage" type="button" aria-label="放大">+</button>
+          <button class="case-control" id="resetImageZoom" type="button">适应窗口</button>
+        </div>
+        <form method="dialog"><button class="case-control" type="submit" autofocus>关闭</button></form>
+      </header>
+      <div class="image-viewer__viewport" id="imageViewport" tabindex="0" aria-label="作品图片，可滚动查看细节">
+        <div class="image-viewer__canvas" id="imageCanvas">
+          <img id="viewedImage" alt="" draggable="false" />
+        </div>
+      </div>
+    </dialog>
+
+    <noscript>请启用 JavaScript 查看作品集。</noscript>
+    <script src="app.js?v=20261201-2" defer></script>
+  </body>
+</html>
