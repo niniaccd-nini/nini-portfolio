@@ -394,6 +394,10 @@ body:not(.is-ready) .stripe__label {
   height: auto;
 }
 
+.portfolio-page picture {
+  display: block;
+}
+
 .case-bar {
   display: none;
 }

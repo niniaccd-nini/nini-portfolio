@@ -40,6 +40,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const sectionActions = ["friday", "tickets", "sunday", "data-platform", "saturday"];
 const desktopStripeCount = palettes.coral.length;
 const desktopPanelColumns = desktopStripeCount - 1 - sectionActions.length;
+const previewSizes = `(max-width: 1023px) 100vw, ${Math.ceil(100 * desktopPanelColumns / desktopStripeCount)}vw`;
 const slideDuration = 820;
 const slideEasing = "cubic-bezier(0.54, 0.06, 0.23, 1)";
 const riseEasing = "cubic-bezier(0.24, 0.76, 0.28, 1)";
@@ -262,9 +263,14 @@ function portfolioPanel(name, {
   const pages = pageNumbers.map((page, index) => {
     const [width, height] = pageSizes[page] ?? defaultSize;
     const loading = index === 0 ? "eager" : "lazy";
+    const priority = index === 0 ? "high" : "low";
     const caption = `${title}，第 ${index + 1} 张`;
+    const asset = `assets/${directory}/${page}`;
     return `<button class="portfolio-page" type="button" aria-label="查看大图，${caption}">
-      <img src="assets/${directory}/${page}.jpg" width="${width}" height="${height}" alt="${caption}" loading="${loading}" decoding="async">
+      <picture>
+        <source type="image/webp" srcset="${asset}-800.webp 800w, ${asset}-1440.webp 1440w" sizes="${previewSizes}">
+        <img src="${asset}.jpg" width="${width}" height="${height}" alt="${caption}" loading="${loading}" decoding="async" fetchpriority="${priority}">
+      </picture>
     </button>`;
   });
   return `<nav class="case-bar" aria-label="项目导航">
@@ -516,6 +522,7 @@ function bindImageViewer() {
   const fit = document.getElementById("resetImageZoom");
   const level = document.getElementById("imageZoomLevel");
   let opener;
+  let fullImage;
   let imageSize;
   let fittedWidth;
   let zoomIndex;
@@ -601,14 +608,10 @@ function bindImageViewer() {
   viewport.addEventListener("pointercancel", stopDrag);
   viewport.addEventListener("lostpointercapture", stopDrag);
 
-  image.addEventListener("load", () => {
-    if (!viewer.open || (imageSize.width === image.naturalWidth && imageSize.height === image.naturalHeight)) return;
-    imageSize = { width: image.naturalWidth, height: image.naturalHeight };
-    fitImage();
-  });
   viewer.addEventListener("close", () => {
     if (viewer.open) return;
     stopDrag();
+    fullImage = undefined;
     image.removeAttribute("src");
     opener?.focus({ preventScroll: true });
     opener = undefined;
@@ -619,16 +622,28 @@ function bindImageViewer() {
     const preview = page.querySelector("img");
     opener = page;
     imageSize = {
-      width: preview.naturalWidth || Number(preview.getAttribute("width")),
-      height: preview.naturalHeight || Number(preview.getAttribute("height")),
+      width: Number(preview.getAttribute("width")),
+      height: Number(preview.getAttribute("height")),
     };
     image.width = imageSize.width;
     image.height = imageSize.height;
+    image.style.aspectRatio = `${imageSize.width} / ${imageSize.height}`;
     image.alt = preview.alt;
     viewTitle.textContent = preview.alt;
-    image.src = preview.currentSrc || preview.src;
+    const previewSrc = preview.currentSrc || preview.src;
+    image.src = previewSrc;
     viewer.showModal();
     fitImage();
+
+    if (previewSrc === preview.src) return;
+    const original = new Image();
+    fullImage = original;
+    original.src = preview.src;
+    original.decode().then(() => {
+      if (viewer.open && fullImage === original) image.src = original.src;
+    }).catch(() => {
+      // The preview stays visible if the original cannot load.
+    });
   };
 }
 
